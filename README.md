@@ -36,7 +36,7 @@
    - **macOS 鼠须管（Squirrel）**：`~/Library/Rime/`
    - **Windows 小狼毫（Weasel）**：`%APPDATA%\Rime\`
    - **Linux fcitx5-rime**：`~/.local/share/fcitx5/rime/`
-2. 在用户目录的 `default.custom.yaml` 中加入方案：
+2. **必须**在用户目录的 `default.custom.yaml` 的 `schema_list` 中追加五形方案（若已有其他方案，请在原有列表下追加一行，不要覆盖；未写入 `schema_list` 时 Rime 不会编译和显示该方案）：
    ```yaml
    patch:
      schema_list:
@@ -56,26 +56,41 @@
 
 ### 进阶配置：开启反查与自定义 Lua（`wuxing.custom.yaml`）
 
-主方案保持零外部词库依赖；如需开启**全拼/笔画反查**（忘记形码或不认识生僻字时查五形编码）或挂载个人私有 Lua 脚本，可在 Rime 用户目录新建 `wuxing.custom.yaml`（升级五形主方案时不会被覆盖）：
+主方案保持零外部词库依赖；如需开启**大陆简体全拼反查**（忘记形码时按 `` ` `` 查五形编码）或挂载个人私有 Lua 脚本，按下面三步配置即可（升级五形主方案时不会被覆盖）：
 
-```yaml
-patch:
-  # 1. 开启大陆简体全拼反查（按反引号 ` 进入反查，如 `ji 查看简体字五形编码并上屏）
-  #    推荐使用雾凇的 8105.dict.yaml（大陆规范简体单字表，体积小、读音准；
-  #    不建议直接用 Rime 自带 luna_pinyin，因其默认出繁体字，繁简异形字可能匹配不到简体五形编码）
-  #    如需五笔画反查（h横 s竖 p撇 n捺 z折），可将 dictionary 改为 stroke
-  recognizer/patterns/reverse_lookup: "^`[a-z]*'?$"
-  engine/translators/+:
-    - reverse_lookup_translator
-    # 如需追加个人私有 Lua 脚本（放进 lua/ 目录，不覆盖 rime.lua）：
-    # - lua_translator@*my_custom_lua
-  reverse_lookup:
-    dictionary: "8105"
-    enable_user_dict: false
-    prefix: "`"
-    suffix: "'"
-    tips: "〔拼音反查〕"
-```
+1. 下载雾凇拼音的大陆规范简体单字表 [`8105.dict.yaml`](https://raw.githubusercontent.com/iDvel/rime-ice/main/cn_dicts/8105.dict.yaml)，放入 Rime 用户目录（不建议直接用 Rime 自带 `luna_pinyin`，其默认出繁体字，繁简异形字会匹配不到简体五形编码）。
+2. 在 Rime 用户目录新建最小依赖方案 `8105.schema.yaml`（**无需**加入 `default.custom.yaml` 的 `schema_list`，仅用于触发 Rime 编译反查词库）：
+   ```yaml
+   schema:
+     schema_id: "8105"
+     name: "8105 简体拼音反查"
+     version: "1.0"
+   speller:
+     alphabet: zyxwvutsrqponmlkjihgfedcba
+   translator:
+     dictionary: "8105"
+     enable_user_dict: false
+   ```
+3. 在 Rime 用户目录新建 `wuxing.custom.yaml`：
+   ```yaml
+   patch:
+     # 声明反查依赖方案，触发 Rime 自动编译 8105.dict.yaml
+     schema/dependencies:
+       - "8105"
+     # 开启全拼反查（按反引号 ` 进入反查，如 `ji 查看简体字五形编码并上屏）
+     # 如需五笔画反查（h横 s竖 p撇 n捺 z折），可将下方 8105 改为 stroke
+     recognizer/patterns/reverse_lookup: "^`[a-z]*'?$"
+     engine/translators/+:
+       - reverse_lookup_translator
+       # 如需追加个人私有 Lua 脚本（放进 lua/ 目录，不覆盖 rime.lua）：
+       # - lua_translator@*my_custom_lua
+     reverse_lookup:
+       dictionary: "8105"
+       enable_user_dict: false
+       prefix: "`"
+       suffix: "'"
+       tips: "〔拼音反查〕"
+   ```
 
 保存后点击 **重新部署（Deploy）** 即可生效。
 
