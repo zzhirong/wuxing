@@ -60,15 +60,18 @@
 
 ```yaml
 patch:
-  # 1. 开启全拼反查（按反引号 ` 进入反查，如 `jidan 查看编码并上屏）
-  #    前提：本机 Rime 目录已安装 luna_pinyin（或改为 rime_ice / stroke 笔画反查）
+  # 1. 开启大陆简体全拼反查（按反引号 ` 进入反查，如 `ji 查看简体字五形编码并上屏）
+  #    推荐使用雾凇的 8105.dict.yaml（大陆规范简体单字表，体积小、读音准；
+  #    不建议直接用 Rime 自带 luna_pinyin，因其默认出繁体字，繁简异形字可能匹配不到简体五形编码）
+  #    如需五笔画反查（h横 s竖 p撇 n捺 z折），可将 dictionary 改为 stroke
   recognizer/patterns/reverse_lookup: "^`[a-z]*'?$"
   engine/translators/+:
     - reverse_lookup_translator
     # 如需追加个人私有 Lua 脚本（放进 lua/ 目录，不覆盖 rime.lua）：
     # - lua_translator@*my_custom_lua
   reverse_lookup:
-    dictionary: luna_pinyin
+    dictionary: "8105"
+    enable_user_dict: false
     prefix: "`"
     suffix: "'"
     tips: "〔拼音反查〕"
