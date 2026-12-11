@@ -1,0 +1,55 @@
+PYTHON ?= python3
+VERSION ?= $(shell date +%Y.%m.%d.%H%M)
+MIRROR ?=
+
+.PHONY: all fetch-official build release check clean distclean
+
+all: build
+
+fetch-official:
+	$(PYTHON) scripts/build.py --fetch-only $(if $(MIRROR),--mirror "$(MIRROR)",)
+
+build:
+	$(PYTHON) scripts/build.py --version "$(VERSION)" $(if $(MIRROR),--mirror "$(MIRROR)",)
+
+check:
+	@$(PYTHON) -c '\
+from pathlib import Path; import re; \
+lines = Path("dist/rime/wuxing.dict.yaml").read_text(encoding="utf-8").splitlines(); \
+body = lines[lines.index("...") + 1:]; \
+assert len(body) > 200000, f"unexpected count: {len(body)}"; \
+bad = [l for l in body if len(l.split("\t")) != 3 or not re.fullmatch(r"[a-z]{1,5}", l.split("\t")[1])]; \
+assert not bad, f"bad lines: {bad[:5]}"; \
+lookup = {}; \
+words = set(); \
+[lookup.setdefault(l.split("\t")[1], []).append(l.split("\t")[0]) for l in body]; \
+[words.add(l.split("\t")[0]) for l in body]; \
+hm = lookup.get("homm"); mb = lookup.get("mubj"); jd = lookup.get("jidj"); \
+yy = lookup.get("yysr"); jk = lookup.get("jkli"); uw = lookup.get("uiwua", []); \
+assert hm == ["豁免"], f"homm mismatch: {hm}"; \
+assert mb == ["模板"], f"mubj mismatch: {mb}"; \
+assert jd == ["鸡蛋", "汲"], f"jidj mismatch: {jd}"; \
+assert yy == ["运算", "贠"], f"yysr mismatch: {yy}"; \
+assert jk == ["经历", "经理"], f"jkli mismatch: {jk}"; \
+assert "忙季" in words and "泳道" in words, "missing ext words from combined 3c/4c single-char shapes"; \
+assert "调配" in lookup.get("dnpw", []) and "调配" in lookup.get("tnpw", []), "polyphonic word missing"; \
+assert "𰻝" in words, "missing CJK ext char"; \
+assert "事务" in uw and "事物" in uw, f"uiwua mismatch: {uw}"; \
+assert "use_preset_vocabulary: false" in "\n".join(lines[:20]), "missing use_preset_vocabulary: false"; \
+schema = Path("dist/rime/wuxing.schema.yaml").read_text(encoding="utf-8"); \
+assert "alphabet: \"abcdefghijklmnopqrstuvwxyz\"" in schema, "speller alphabet mismatch"; \
+assert "lua_translator@*wuxing_date" in schema, "missing lua_translator"; \
+assert "recognizer:" in schema, "missing recognizer preset"; \
+assert "\n    - simplifier\n" not in schema, "duplicate bare simplifier"; \
+assert Path("dist/rime/lua/wuxing_date.lua").exists(), "missing lua/wuxing_date.lua"; \
+print(f"[CHECK OK] entries={len(body):,}, max_code_len<=5, core spot-checks passed.")'
+
+release:
+	$(PYTHON) scripts/build.py --version "$(VERSION)" --release $(if $(MIRROR),--mirror "$(MIRROR)",)
+	@$(MAKE) check
+
+clean:
+	rm -rf dist
+
+distclean: clean
+	rm -rf official

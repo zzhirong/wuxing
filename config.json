@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "schema_id": "wuxing",
+  "schema_name": "五形",
+  "official": {
+    "single_char": "official/flypydz.dict.yaml",
+    "primary": "official/flypy.primary.dict.yaml",
+    "secondary": "official/flypy.secondary.dict.yaml",
+    "extra_short": [
+      "official/flypy.three.dict.yaml"
+    ],
+    "weights_ref": "ext_dicts/ref_weights.tsv"
+  },
+  "official_sources": {
+    "official/flypydz.dict.yaml": "https://raw.githubusercontent.com/cubercsl/rime-flypy/master/flypydz.dict.yaml",
+    "official/flypy.primary.dict.yaml": "https://raw.githubusercontent.com/cubercsl/rime-flypy/master/flypy/flypy.primary.dict.yaml",
+    "official/flypy.secondary.dict.yaml": "https://raw.githubusercontent.com/cubercsl/rime-flypy/master/flypy/flypy.secondary.dict.yaml",
+    "official/flypy.three.dict.yaml": "https://raw.githubusercontent.com/cubercsl/rime-flypy/master/flypy/flypy.three.dict.yaml"
+  },
+  "ext_dicts": [
+    "ext_dicts/rime_ice_ai_filtered.dict.yaml"
+  ],
+  "rules": {
+    "fill_empty_4c": true,
+    "move_official_4c_collisions_to_5c": false,
+    "max_code_length": 5,
+    "max_5c_candidates": 2,
+    "min_5c_secondary_weight": 1000,
+    "min_5c_third_weight": 5000,
+    "true_freq_sort_5c": true,
+    "enable_completion": false,
+    "auto_select": true
+  },
+  "targets": [
+    {
+      "name": "rime_dict",
+      "output": "dist/rime/wuxing.dict.yaml",
+      "template": "{word}\t{code}\t{weight}",
+      "newline": "\n",
+      "include_short_and_single": true,
+      "header": "# Rime dictionary - 五形 (wuxing)\n# 兼容小鹤音形编码规则的纯 5 码扩展词库（雾凇基础词库 AI 过滤精校版）\n# encoding: utf-8\n---\nname: wuxing\nversion: \"{build_version}\"\nsort: by_weight\nuse_preset_vocabulary: false\n...\n"
+    },
+    {
+      "name": "word_code",
+      "output": "dist/tables/wuxing_word_code.txt",
+      "template": "{word}\t{code}",
+      "newline": "\n",
+      "include_short_and_single": true
+    },
+    {
+      "name": "code_word",
+      "output": "dist/tables/wuxing_code_word.txt",
+      "template": "{code}\t{word}",
+      "newline": "\n",
+      "include_short_and_single": true
+    },
+    {
+      "name": "baidu_windows",
+      "output": "dist/tables/baidu_wuxing_win.txt",
+      "template": "{word}\t{code}",
+      "newline": "\r\n",
+      "include_short_and_single": true
+    },
+    {
+      "name": "baidu_android",
+      "output": "dist/tables/baidu_wuxing_android.txt",
+      "template": "{code}={rank},{word}",
+      "newline": "\n",
+      "include_short_and_single": true
+    }
+  ]
+}

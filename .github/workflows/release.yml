@@ -1,0 +1,59 @@
+name: Build and Release wuxing
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "ext_dicts/**"
+      - "lua/**"
+      - "config.json"
+      - "scripts/build.py"
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compute release tag & version
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            VER="${TAG#v}"
+          else
+            DATE_TAG="$(date -u +%Y.%m.%d)"
+            SHORT_SHA="${GITHUB_SHA::7}"
+            TAG="v${DATE_TAG}-${SHORT_SHA}"
+            VER="${DATE_TAG}.${SHORT_SHA}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch base tables, build, verify, and package release artifacts
+        run: make release VERSION="${{ steps.meta.outputs.version }}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "五形 ${{ steps.meta.outputs.tag }}"
+          body_path: dist/report.md
+          files: |
+            dist/release/wuxing-rime.zip
+            dist/release/wuxing-tables.zip
+            dist/report.md
