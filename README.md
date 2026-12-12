@@ -54,7 +54,21 @@
 
 如需在其他输入法（如百度输入法）使用，可下载同页面的 `wuxing-tables.zip`。
 
-### 进阶配置：开启反查与自定义 Lua（`wuxing.custom.yaml`）
+### 进阶配置：自定义短语、反查与私有 Lua
+
+#### 1. 自定义短语（邮箱、电话、地址等个人词条）
+
+主方案已预留挂载纯文本自定义词表 `wuxing_user.txt`（未创建时静默忽略，零副作用）。只需在 Rime 用户目录新建 `wuxing_user.txt`（请仅保留在本地，勿提交到公开仓库），按 `内容<Tab>编码<Tab>权重` 格式填写即可：
+
+```text
+me@example.com	oyx	100
+13800138000	odh	100
+北京市海淀区xxx	odz	100
+```
+
+> 推荐使用 `o` 开头编码（与 `orq/osj/oxq` 一致，不和正常双拼词冲突）；若想直接复用原版小鹤的 `flypy_user.txt`，在 `wuxing.custom.yaml` 的 `patch:` 下加一行 `custom_phrase/user_dict: flypy_user` 即可无缝迁移。
+
+#### 2. 开启反查与挂载私有 Lua（`wuxing.custom.yaml`）
 
 主方案保持零外部词库依赖；如需开启**大陆简体全拼反查**（忘记形码时按 `` ` `` 查五形编码）或挂载个人私有 Lua 脚本，按下面三步配置即可（升级五形主方案时不会被覆盖）：
 

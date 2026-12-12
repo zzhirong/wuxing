@@ -109,6 +109,7 @@ engine:
   translators:
     - punct_translator
     - table_translator
+    - table_translator@custom_phrase
     - lua_translator@*wuxing_date
   filters:
     - simplifier@simplification
@@ -128,6 +129,14 @@ translator:
   enable_sentence: false
   enable_completion: {enable_completion}
   enable_user_dict: false
+
+custom_phrase:
+  dictionary: ""
+  user_dict: {schema_id}_user
+  db_class: stabledb
+  enable_completion: false
+  enable_sentence: false
+  initial_quality: 99
 
 recognizer:
   import_preset: default
@@ -714,7 +723,8 @@ def main():
             "按键与扩展说明：\n"
             "- 空格首选（5码唯一自动上屏） / 分号 ; 第 2 选 / 单引号 ' 第 3 选 / Tab 清屏\n"
             "- 内置 Lua 扩展（不覆盖 rime.lua）：orq 日期 / osj 时间 / oxq 星期\n"
-            "- 如需挂载个人 Lua 脚本，可在用户目录新建 wuxing.custom.yaml 通过 patch 追加 engine/translators\n"
+            f"- 自定义短语：在 Rime 用户目录新建 {schema_id}_user.txt（内容<Tab>编码<Tab>权重）即可生效\n"
+            "- 如需挂载个人 Lua 脚本或复用 flypy_user，可在用户目录新建 wuxing.custom.yaml 通过 patch 覆盖\n"
         )
         (ROOT_DIR / "dist/rime/README_INSTALL.txt").write_text(install_txt, encoding="utf-8")
         with zipfile.ZipFile(rel_dir / f"{schema_id}-rime.zip", "w", zipfile.ZIP_DEFLATED) as zf:

@@ -43,6 +43,7 @@ assert "use_preset_vocabulary: false" in "\n".join(lines[:20]), "missing use_pre
 schema = Path("dist/rime/wuxing.schema.yaml").read_text(encoding="utf-8"); \
 assert "alphabet: \"abcdefghijklmnopqrstuvwxyz\"" in schema, "speller alphabet mismatch"; \
 assert "lua_translator@*wuxing_date" in schema, "missing lua_translator"; \
+assert "table_translator@custom_phrase" in schema and "user_dict: wuxing_user" in schema, "missing custom_phrase"; \
 assert "recognizer:" in schema, "missing recognizer preset"; \
 assert "\n    - simplifier\n" not in schema, "duplicate bare simplifier"; \
 assert Path("dist/rime/lua/wuxing_date.lua").exists(), "missing lua/wuxing_date.lua"; \
