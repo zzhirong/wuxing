@@ -23,6 +23,7 @@
   "rules": {
     "fill_empty_4c": true,
     "move_official_4c_collisions_to_5c": false,
+    "add_2c_words_to_5c": true,
     "max_code_length": 5,
     "max_5c_candidates": 2,
     "min_5c_secondary_weight": 1000,

@@ -246,7 +246,7 @@ def load_single_char_table(dz_path: Path, extra_paths: list = None):
     if not dz_path.exists():
         raise FileNotFoundError(f"找不到单字底表: {dz_path}")
     paths = [dz_path] + [p for p in (extra_paths or []) if p.exists()]
-    first_shape, char_sp = {}, {}
+    first_shape, char_sp, char_sps = {}, {}, defaultdict(list)
     # 优先 4 码单字，再用 3 码单字补漏（小鹤 3/4 码单字第 3 位均为首形）
     for target_len in (4, 3):
         for path in paths:
@@ -255,9 +255,26 @@ def load_single_char_table(dz_path: Path, extra_paths: list = None):
                     ch, code = parts[0], parts[1]
                     if "a" <= code[2] <= "z" and ch not in first_shape:
                         first_shape[ch] = code[2]
+                    sp = code[:2]
                     if ch not in char_sp:
-                        char_sp[ch] = code[:2]
-    return first_shape, char_sp
+                        char_sp[ch] = sp
+                    if sp not in char_sps[ch]:
+                        char_sps[ch].append(sp)
+    return first_shape, char_sp, char_sps
+
+
+def resolve_c4_with_short_hint(word: str, short_code: str, char_sp: dict, char_sps: dict):
+    if any(ch not in char_sp for ch in word):
+        return None
+    sps = []
+    for idx, ch in enumerate(word):
+        if idx < len(short_code):
+            hint_initial = short_code[idx]
+            sp = next((s for s in char_sps.get(ch, []) if s[0] == hint_initial), char_sp[ch])
+        else:
+            sp = char_sp[ch]
+        sps.append(sp)
+    return encode_word_4_from_sp(sps)
 
 
 def load_official_tables(cfg: dict, first_shape: dict):
@@ -268,6 +285,7 @@ def load_official_tables(cfg: dict, first_shape: dict):
 
     short_and_single = []
     seen_short_single = set()
+    short_2c_words = []
     official_4c_locked = []
     official_4c_collisions = []
     occupied_4c = set()
@@ -290,6 +308,8 @@ def load_official_tables(cfg: dict, first_shape: dict):
                     pos = code_pos[c]
                     code_pos[c] += 1
                     short_and_single.append((w, c, base_wt - pos))
+                    if len(c) == 2 and len(w) >= 2:
+                        short_2c_words.append((w, c, base_wt))
                 if len(c) == 4:
                     occupied_4c.add(c)
                 continue
@@ -333,7 +353,7 @@ def load_official_tables(cfg: dict, first_shape: dict):
                 if len(parts) >= 2 and parts[1].strip().isdigit():
                     ref_weights[parts[0].strip()] = int(parts[1].strip())
 
-    return short_and_single, official_4c_locked, official_4c_collisions, occupied_4c, official_pair_set, ref_weights
+    return short_and_single, short_2c_words, official_4c_locked, official_4c_collisions, occupied_4c, official_pair_set, ref_weights
 
 
 def load_ext_dicts(ext_paths: list, first_shape: dict, char_sp: dict, official_pair_set: set, ref_weights: dict):
@@ -444,6 +464,7 @@ def generate_report(word_entries: list, meta: dict, schema_name: str, schema_id:
         f"- **多字词总量**：`{n:,}` 条",
         f"  - 底表锁定 4 码词（含原版 4 码首选与次选）：`{meta['off_locked']:,}` 条",
         f"  - 底表 4 码次选滑落 5 码：`{meta['off_moved_5']:,}` 条",
+        f"  - 底表 2 码简词冗余补 5 码（原 2 码保留）：`{meta['short_2c_5c']:,}` 条",
         f"  - 扩展词保留：`{meta['ext_4'] + meta['ext_5']:,}` / 候选 `{meta['ext_total']:,}` 条（补空 4 码 `{meta['ext_4']:,}` / 5 码 `{meta['ext_5']:,}`）",
         f"  - 第 3 选高频豁免（词频 ≥ `{meta['min_5c_third_weight']:,}`）：救回 `{meta['rescued_3rd']:,}` 条常用词",
         f"  - 5 码溢出剪枝：满槽裁掉 `{meta['dropped_cap']:,}` 条，低频（`< {meta['min_5c_secondary_weight']:,}`）裁掉 `{meta['dropped_low']:,}` 条",
@@ -510,19 +531,20 @@ def main():
     build_version = args.version or datetime.now().strftime("%Y.%m.%d.%H%M")
     max_code_length = rules.get("max_code_length", 5)
     fill_4c = rules.get("fill_empty_4c", True)
+    add_2c_to_5c = rules.get("add_2c_words_to_5c", True)
     max_5c_cand = args.max_5c_candidates if args.max_5c_candidates is not None else rules.get("max_5c_candidates", 2)
     min_5c_wt = args.min_5c_secondary_weight if args.min_5c_secondary_weight is not None else rules.get("min_5c_secondary_weight", 1000)
     min_5c_third_wt = args.min_5c_third_weight if args.min_5c_third_weight is not None else rules.get("min_5c_third_weight", 5000)
     true_freq_5c = rules.get("true_freq_sort_5c", True)
 
-    first_shape, char_sp = load_single_char_table(
+    first_shape, char_sp, char_sps = load_single_char_table(
         ROOT_DIR / cfg["official"]["single_char"],
         extra_paths=[
             ROOT_DIR / cfg["official"]["primary"],
             ROOT_DIR / cfg["official"]["secondary"],
         ],
     )
-    short_and_single, off_4c_locked, off_4c_col, occupied_4c, official_pair_set, ref_weights = load_official_tables(cfg, first_shape)
+    short_and_single, short_2c_words, off_4c_locked, off_4c_col, occupied_4c, official_pair_set, ref_weights = load_official_tables(cfg, first_shape)
     ext_items = load_ext_dicts(cfg["ext_dicts"], first_shape, char_sp, official_pair_set, ref_weights)
 
     word_entries = []
@@ -532,6 +554,7 @@ def main():
     meta = {
         "off_locked": 0,
         "off_moved_5": 0,
+        "short_2c_5c": 0,
         "ext_total": len(ext_items),
         "ext_4": 0,
         "ext_5": 0,
@@ -561,21 +584,41 @@ def main():
         else:
             pool_5c[c4 + s1].append((w, wt, False))
 
+    if add_2c_to_5c:
+        words_with_45c = {w for w, c, _ in word_entries if len(c) >= 4}
+        words_with_45c.update(w for items in pool_5c.values() for w, _, _ in items)
+        seen_2c_added = set()
+        for w, c2, base_wt in short_2c_words:
+            if w in words_with_45c or w[0] not in first_shape:
+                continue
+            c4 = resolve_c4_with_short_hint(w, c2, char_sp, char_sps)
+            if not c4:
+                continue
+            c5 = c4 + first_shape[w[0]]
+            if (w, c5) in seen_2c_added:
+                continue
+            seen_2c_added.add((w, c5))
+            fallback_wt = 500000 if base_wt >= 1000000 else 200000
+            wt = ref_weights.get(w, fallback_wt)
+            pool_5c[c5].append((w, wt, "2c"))
+
     for c5, items in pool_5c.items():
         if true_freq_5c:
-            items.sort(key=lambda x: (x[1], x[2]), reverse=True)
+            items.sort(key=lambda x: (x[1], x[2] is True), reverse=True)
         else:
-            items.sort(key=lambda x: (x[2], x[1]), reverse=True)
+            items.sort(key=lambda x: (x[2] is True, x[1]), reverse=True)
 
         kept = []
-        for idx, (w, wt, is_off) in enumerate(items):
+        for idx, (w, wt, tag) in enumerate(items):
+            is_off = tag is True
             if idx == 0 or is_off:
-                kept.append((w, wt, is_off))
+                kept.append((w, wt, tag))
             elif (max_5c_cand == 0 or len(kept) < max_5c_cand) and wt >= min_5c_wt:
-                kept.append((w, wt, is_off))
+                kept.append((w, wt, tag))
             elif min_5c_third_wt > 0 and max_5c_cand > 0 and len(kept) == max_5c_cand and wt >= min_5c_third_wt:
-                kept.append((w, wt, is_off))
-                meta["rescued_3rd"] += 1
+                kept.append((w, wt, tag))
+                if tag is False:
+                    meta["rescued_3rd"] += 1
             else:
                 ks = " / ".join(f"{x[0]}({x[1]:,})" for x in kept)
                 if wt >= min_5c_wt:
@@ -583,10 +626,12 @@ def main():
                 else:
                     dropped_low.append((w, c5, wt, ks))
 
-        for w, wt, is_off in kept:
+        for w, wt, tag in kept:
             word_entries.append((w, c5, wt))
-            if not is_off:
+            if tag is False:
                 meta["ext_5"] += 1
+            elif tag == "2c":
+                meta["short_2c_5c"] += 1
 
     meta["dropped_cap"] = len(dropped_cap)
     meta["dropped_low"] = len(dropped_low)

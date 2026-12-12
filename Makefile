@@ -31,7 +31,11 @@ assert mb == ["模板"], f"mubj mismatch: {mb}"; \
 assert jd == ["鸡蛋", "汲"], f"jidj mismatch: {jd}"; \
 assert yy == ["运算", "贠"], f"yysr mismatch: {yy}"; \
 assert jk == ["经历", "经理"], f"jkli mismatch: {jk}"; \
+yv = lookup.get("yivia", []); \
 assert "忙季" in words and "泳道" in words, "missing ext words from combined 3c/4c single-char shapes"; \
+assert "按键" in lookup.get("aj", []) and lookup.get("anjm") == ["案件"] and lookup.get("anjmf") == ["按键"], "2c->5c fallback mismatch for 按键"; \
+assert "传统" in lookup.get("irtsr", []), "polyphonic 2c->5c mismatch for 传统"; \
+assert yv[:1] == ["一直"] and len(yv) <= 3, f"yivia mismatch: {yv}"; \
 assert "调配" in lookup.get("dnpw", []) and "调配" in lookup.get("tnpw", []), "polyphonic word missing"; \
 assert "𰻝" in words, "missing CJK ext char"; \
 assert "事务" in uw and "事物" in uw, f"uiwua mismatch: {uw}"; \
