@@ -475,6 +475,11 @@ def generate_report(word_entries: list, meta: dict, schema_name: str, schema_id:
         f"  - 底表 4 码次选滑落 5 码：`{meta['off_moved_5']:,}` 条",
         f"  - 底表 2 码简词冗余补 5 码（原 2 码保留）：`{meta['short_2c_5c']:,}` 条",
         f"  - 扩展词保留：`{meta['ext_4'] + meta['ext_5']:,}` / 候选 `{meta['ext_total']:,}` 条（补空 4 码 `{meta['ext_4']:,}` / 5 码 `{meta['ext_5']:,}`）",
+        *(
+            [f"  - 5 码纯空槽外挂扩展词（0 新增重码）：`{meta['ext_5_empty_only']:,}` 条"]
+            if meta.get("ext_5_empty_only", 0) > 0
+            else []
+        ),
         f"  - 第 3 选高频豁免（词频 ≥ `{meta['min_5c_third_weight']:,}`）：救回 `{meta['rescued_3rd']:,}` 条常用词",
         f"  - 5 码溢出剪枝：满槽裁掉 `{meta['dropped_cap']:,}` 条，低频（`< {meta['min_5c_secondary_weight']:,}`）裁掉 `{meta['dropped_low']:,}` 条",
         "",
@@ -567,6 +572,7 @@ def main():
         "ext_total": len(ext_items),
         "ext_4": 0,
         "ext_5": 0,
+        "ext_5_empty_only": 0,
         "rescued_3rd": 0,
         "dropped_cap": 0,
         "dropped_low": 0,
@@ -641,6 +647,22 @@ def main():
                 meta["ext_5"] += 1
             elif tag == "2c":
                 meta["short_2c_5c"] += 1
+
+    empty_only_paths = cfg.get("ext_dicts_5c_empty_only", [])
+    if empty_only_paths:
+        existing_5c_codes = {c for _, c, _ in word_entries if len(c) == 5}
+        existing_all_words = {w for w, _, _ in word_entries} | {w for w, _, _ in short_and_single}
+        extra_items = load_ext_dicts(empty_only_paths, first_shape, char_sp, official_pair_set, ref_weights)
+        for (w, c4), (s1, wt) in extra_items:
+            if w in existing_all_words:
+                continue
+            c5 = c4 + s1
+            if c5 in existing_5c_codes:
+                continue
+            existing_5c_codes.add(c5)
+            existing_all_words.add(w)
+            word_entries.append((w, c5, wt))
+            meta["ext_5_empty_only"] += 1
 
     meta["dropped_cap"] = len(dropped_cap)
     meta["dropped_low"] = len(dropped_low)
