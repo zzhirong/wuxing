@@ -18,7 +18,11 @@
     "official/flypy.three.dict.yaml": "https://raw.githubusercontent.com/cubercsl/rime-flypy/master/flypy/flypy.three.dict.yaml"
   },
   "ext_dicts": [
-    "ext_dicts/rime_ice_ai_filtered.dict.yaml"
+    "ext_dicts/rime_ice_ai_filtered.dict.yaml",
+    "ext_dicts/custom_additions.dict.yaml"
+  ],
+  "optional_ext_dicts": [
+    "ext_dicts/pending_words.dict.yaml"
   ],
   "ext_dicts_5c_empty_only": [
     "ext_dicts/rescued_5c_only.dict.yaml"

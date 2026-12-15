@@ -1,0 +1,8 @@
+# Rime ext dictionary - 五形人工精选补充词库
+# encoding: utf-8
+# 说明：由 scripts/add_word.py merge（或 make merge）从临时词库合并而来，纳入主构建与 GitHub Release。
+---
+name: custom_additions
+version: "1.0"
+sort: by_weight
+...

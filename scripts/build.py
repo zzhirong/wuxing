@@ -559,7 +559,12 @@ def main():
         ],
     )
     short_and_single, short_2c_words, off_4c_locked, off_4c_col, occupied_4c, official_pair_set, ref_weights = load_official_tables(cfg, first_shape)
-    ext_items = load_ext_dicts(cfg["ext_dicts"], first_shape, char_sp, official_pair_set, ref_weights)
+    ext_dict_paths = list(cfg["ext_dicts"])
+    for opt_p in cfg.get("optional_ext_dicts", []):
+        p = Path(opt_p) if Path(opt_p).is_absolute() else (ROOT_DIR / opt_p)
+        if p.exists():
+            ext_dict_paths.append(opt_p)
+    ext_items = load_ext_dicts(ext_dict_paths, first_shape, char_sp, official_pair_set, ref_weights)
 
     word_entries = []
     pool_5c = defaultdict(list)

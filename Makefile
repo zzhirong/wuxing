@@ -2,7 +2,7 @@ PYTHON ?= python3
 VERSION ?= $(shell date +%Y.%m.%d.%H%M)
 MIRROR ?=
 
-.PHONY: all fetch-official build release check clean distclean
+.PHONY: all fetch-official build release check pending merge deploy deploy-android clean distclean
 
 all: build
 
@@ -53,6 +53,19 @@ print(f"[CHECK OK] entries={len(body):,}, max_code_len<=5, core spot-checks pass
 release:
 	$(PYTHON) scripts/build.py --version "$(VERSION)" --release $(if $(MIRROR),--mirror "$(MIRROR)",)
 	@$(MAKE) check
+
+pending:
+	$(PYTHON) scripts/add_word.py list
+
+merge:
+	$(PYTHON) scripts/add_word.py merge
+	@$(MAKE) check
+
+deploy:
+	$(PYTHON) scripts/add_word.py deploy
+
+deploy-android:
+	$(PYTHON) scripts/add_word.py deploy --android
 
 clean:
 	rm -rf dist

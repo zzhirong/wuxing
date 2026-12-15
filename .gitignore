@@ -7,6 +7,12 @@ official/
 # 本地手机端 Trime 个人配置与备忘（不随仓库提交）
 Trime/
 
+# 本地造词暂存文件（review 后通过 make merge 合入 ext_dicts/custom_additions.dict.yaml）
+ext_dicts/pending_words.dict.yaml
+
+# 临时发帖草稿
+comment.txt
+
 # Python 缓存
 __pycache__/
 *.py[cod]
