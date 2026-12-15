@@ -3,12 +3,12 @@
 
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title 五形查看待审词
+# @raycast.title wxlist - 查看待审词
 # @raycast.mode fullOutput
 
 # Optional parameters:
 # @raycast.icon 📋
-# @raycast.packageName 五形输入法
+# @raycast.packageName wuxing
 
 # Documentation:
 # @raycast.description 查看当前暂存在 ext_dicts/pending_words.dict.yaml 中的待审核词条与编码预览

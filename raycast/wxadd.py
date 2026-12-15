@@ -3,12 +3,12 @@
 
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title 五形加词
+# @raycast.title wxadd - 五形加词
 # @raycast.mode compact
 
 # Optional parameters:
 # @raycast.icon ⌨️
-# @raycast.packageName 五形输入法
+# @raycast.packageName wuxing
 # @raycast.argument1 { "type": "text", "placeholder": "词语（支持空格分隔多个词）" }
 # @raycast.argument2 { "type": "text", "placeholder": "拼音（多音字选填，空格隔开）", "optional": true }
 

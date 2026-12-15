@@ -3,12 +3,12 @@
 
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title 五形合并临时词库并部署
+# @raycast.title wxmerge - 合并临时词库并部署
 # @raycast.mode compact
 
 # Optional parameters:
 # @raycast.icon 🚀
-# @raycast.packageName 五形输入法
+# @raycast.packageName wuxing
 
 # Documentation:
 # @raycast.description 将临时词库合入主词库、删除临时文件，并自动重建与触发鼠须管部署

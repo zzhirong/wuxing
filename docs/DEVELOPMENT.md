@@ -70,10 +70,10 @@ make clean
 日常打字发现漏词时，可以通过 **Raycast Script Commands** 或终端命令快速暂存、本地即刻试打，攒够一批审核后再一键合入主词库：
 
 ### 1. 接入 Raycast（一次性配置）
-打开 **Raycast Settings → Extensions → Script Commands → Add Directories**，选择本仓库下的 `raycast/` 目录，即可获得 3 条快捷命令：
-- **`五形加词`**（`raycast/wuxing-add-word.py`）：输入中文词（多音字可选填第 2 参数拼音）→ 自动推算拼音与 4/5 码 → 写入暂存文件 `ext_dicts/pending_words.dict.yaml` → 自动重建并触发 `Squirrel --reload` 立即生效；
-- **`五形查看待审词`**（`raycast/wuxing-pending-list.py`）：列表展示当前暂存词库与编码/重码预览；
-- **`五形合并临时词库并部署`**（`raycast/wuxing-merge-deploy.py`）：将暂存词去重合入 `ext_dicts/custom_additions.dict.yaml`，删除临时文件，并重新构建与触发鼠须管部署。
+打开 **Raycast Settings → Extensions → Script Commands → Add Directories**，选择本仓库下的 `raycast/` 目录，即可获得 3 条极简英文前缀快捷命令：
+- **`wxadd`**（`raycast/wxadd.py`）：输入中文词（多音字可选填第 2 参数拼音）→ 自动推算拼音与 4/5 码 → 写入暂存文件 `ext_dicts/pending_words.dict.yaml` → 自动重建并触发 `Squirrel --reload` 立即生效；
+- **`wxlist`**（`raycast/wxlist.py`）：列表展示当前暂存词库与编码/重码预览；
+- **`wxmerge`**（`raycast/wxmerge.py`）：将暂存词去重合入 `ext_dicts/custom_additions.dict.yaml`，删除临时文件，并重新构建与触发鼠须管部署。
 
 ### 2. 终端命令行与 Makefile 规则
 ```bash
@@ -149,9 +149,9 @@ wuxing/
 ├── lua/
 │   └── wuxing_date.lua                  # 日期/时间/星期 Lua 翻译器（orq/osj/oxq）
 ├── raycast/
-│   ├── wuxing-add-word.py               # Raycast：五形加词（暂存 + 重建 + Squirrel 部署）
-│   ├── wuxing-pending-list.py           # Raycast：查看待审核临时词库
-│   └── wuxing-merge-deploy.py           # Raycast：合并临时词库、清空并部署
+│   ├── wxadd.py                         # Raycast：wxadd（暂存加词 + 重建 + Squirrel 部署）
+│   ├── wxlist.py                        # Raycast：wxlist（查看待审核临时词库）
+│   └── wxmerge.py                       # Raycast：wxmerge（合并临时词库、清空并部署）
 └── scripts/
     ├── add_word.py                      # 快捷造词、暂存审核、合并主词库与自动部署 CLI
     ├── build.py                         # 零依赖纯 5 码构建脚本（含自动拉取底表）
