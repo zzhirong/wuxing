@@ -35,6 +35,7 @@ yv = lookup.get("yivia", []); \
 assert "忙季" in words and "泳道" in words, "missing ext words from combined 3c/4c single-char shapes"; \
 assert lookup.get("dsfh") == ["东方"] and lookup.get("dsfhd") == ["洞房"], "5c rescue empty-slot mismatch for 洞房"; \
 assert "按键" in lookup.get("aj", []) and lookup.get("anjm") == ["案件"] and lookup.get("anjmf") == ["按键"], "2c->5c fallback mismatch for 按键"; \
+assert "程度" in lookup.get("id", []) and lookup.get("igduh") == ["程度"], "2c->5c polyphonic fallback mismatch for 程度"; \
 assert "传统" in lookup.get("irtsr", []), "polyphonic 2c->5c mismatch for 传统"; \
 assert yv[:1] == ["一直"] and len(yv) <= 3, f"yivia mismatch: {yv}"; \
 assert "调配" in lookup.get("dnpw", []) and "调配" in lookup.get("tnpw", []), "polyphonic word missing"; \

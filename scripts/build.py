@@ -365,7 +365,7 @@ def load_official_tables(cfg: dict, first_shape: dict):
     return short_and_single, short_2c_words, official_4c_locked, official_4c_collisions, occupied_4c, official_pair_set, ref_weights
 
 
-def load_ext_dicts(ext_paths: list, first_shape: dict, char_sp: dict, official_pair_set: set, ref_weights: dict):
+def load_ext_dicts(ext_paths: list, first_shape: dict, char_sp: dict, official_pair_set: set, ref_weights: dict, sp_freq: dict = None):
     candidates = {}
     for p in ext_paths:
         path = Path(p) if Path(p).is_absolute() else (ROOT_DIR / p)
@@ -397,6 +397,10 @@ def load_ext_dicts(ext_paths: list, first_shape: dict, char_sp: dict, official_p
                 sp = [pinyin_to_flypy(py) for py in pys]
                 if any(x is None for x in sp):
                     continue
+                if sp_freq is not None:
+                    w_add = max(wt, 1)
+                    for ch, s in zip(w, sp):
+                        sp_freq[ch][s] += w_add
             else:
                 if any(ch not in char_sp for ch in w):
                     continue
@@ -564,7 +568,13 @@ def main():
         p = Path(opt_p) if Path(opt_p).is_absolute() else (ROOT_DIR / opt_p)
         if p.exists():
             ext_dict_paths.append(opt_p)
-    ext_items = load_ext_dicts(ext_dict_paths, first_shape, char_sp, official_pair_set, ref_weights)
+    sp_freq = defaultdict(Counter)
+    ext_items = load_ext_dicts(ext_dict_paths, first_shape, char_sp, official_pair_set, ref_weights, sp_freq=sp_freq)
+    # 按扩展词库真实读音词频重排同字多音顺位，避免 flypydz 字母序导致同声母多音字误选生僻音（如 程度: 度 do→du）
+    for ch, sps in char_sps.items():
+        if len(sps) > 1 and ch in sp_freq:
+            sps.sort(key=lambda s: sp_freq[ch][s], reverse=True)
+            char_sp[ch] = sps[0]
 
     word_entries = []
     pool_5c = defaultdict(list)
